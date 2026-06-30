@@ -566,6 +566,40 @@ QUrl ExportManager::tempSave()
     return QUrl();
 }
 
+QUrl ExportManager::saveToAltLocation()
+{
+    const QString baseDir = Settings::saveAndCopyPathLocation().toLocalFile();
+    if (baseDir.isEmpty()) {
+        Q_EMIT errorMessage(i18n("Cannot save screenshot. The save filename is invalid."));
+        return QUrl();
+    }
+
+    // Make sure the directory exists.
+    QDir().mkpath(baseDir);
+
+    const QDir baseDirPath(baseDir);
+    const QString filename = formattedFilename(Settings::imageFilenameTemplate(), m_timestamp, ImageMetaData::windowTitle(m_saveImage), Settings::saveAndCopyPathLocation());
+    const QString fullpath = autoIncrementFilename(baseDirPath.filePath(filename),
+                                                   Settings::preferredImageFormat().toLower(),
+                                                   &ExportManager::isFileExists);
+
+    const QUrl saveUrl = QUrl::fromUserInput(fullpath);
+    if (!saveUrl.isValid()) {
+        Q_EMIT errorMessage(i18n("Cannot save screenshot. The save filename is invalid."));
+        return QUrl();
+    }
+
+    const QString suffix = imageFileSuffix(saveUrl);
+    if (!localSave(saveUrl, suffix)) {
+        return QUrl();
+    }
+
+    // Note: intentionally not setting m_imageSavedNotInTemp and not calling
+    // KRecentDocument::add() — this save is invisible to the normal
+    // save/copy-location flow and shouldn't pollute recent documents.
+    return saveUrl;
+}
+
 bool ExportManager::save(const QUrl &url)
 {
     if (!(url.isValid())) {
@@ -612,7 +646,7 @@ bool ExportManager::isTempFileAlreadyUsed(const QUrl &url) const
 
 void ExportManager::exportImage(ExportManager::Actions actions, QUrl url)
 {
-    if (m_saveImage.isNull() && actions & (Save | SaveAs | CopyImage)) {
+    if (m_saveImage.isNull() && actions & (Save | SaveAs | CopyImage | SaveAndCopyPath)) {
         Q_EMIT errorMessage(i18n("Cannot save an empty screenshot image."));
         return;
     }
@@ -745,6 +779,21 @@ void ExportManager::exportImage(ExportManager::Actions actions, QUrl url)
         data->setText(url.toLocalFile());
         KSystemClipboard::instance()->setMimeData(data, QClipboard::Clipboard);
         success = true;
+    }
+
+    if (actions & SaveAndCopyPath) {
+        const QUrl altUrl = saveToAltLocation();
+        if (altUrl.isValid()) {
+            // Copy the saved file path to the clipboard as plain text.
+            // It will be deleted for us by the platform's clipboard manager.
+            auto data = new QMimeData();
+            data->setText(altUrl.toLocalFile());
+            KSystemClipboard::instance()->setMimeData(data, QClipboard::Clipboard);
+            // Report the saved file via imageExported below; SpectacleCore
+            // shows the inline message / notification feedback.
+            url = altUrl;
+            success = true;
+        }
     }
 
     if (success) {

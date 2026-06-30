@@ -175,9 +175,12 @@ SpectacleCore::SpectacleCore(QObject *parent)
                 }
                 m_ocrExportInProgress = false;
             }
-            const bool willQuit = exportActions.testFlag(ExportManager::AnyAction) //
+            const bool willQuit = (exportActions.testFlag(ExportManager::AnyAction) //
                 && exportActions.testFlag(ExportManager::UserAction) //
-                && Settings::quitAfterSaveCopyExport();
+                && Settings::quitAfterSaveCopyExport())
+                // "Save & Copy Path" always goes straight back to the desktop,
+                // regardless of the quit-after-save setting.
+                || exportActions.testFlag(ExportManager::SaveAndCopyPath);
             m_returnToViewer &= !willQuit;
             showViewerIfGuiMode();
             SpectacleWindow::setTitleForAll(SpectacleWindow::Unsaved);
@@ -447,7 +450,9 @@ SpectacleCore::SpectacleCore(QObject *parent)
     // set up the export manager
     auto exportManager = ExportManager::instance();
     auto onImageExported = [this](const ExportManager::Actions &actions, const QUrl &url) {
-        if (actions & ExportManager::UserAction && Settings::quitAfterSaveCopyExport()) {
+        if ((actions & ExportManager::UserAction && Settings::quitAfterSaveCopyExport())
+            // "Save & Copy Path" always closes back to the desktop.
+            || actions & ExportManager::SaveAndCopyPath) {
             deleteWindows();
         }
 
@@ -488,6 +493,9 @@ SpectacleCore::SpectacleCore(QObject *parent)
         } else if (actions & ExportManager::CopyImage) {
             auto text = i18nc("@info", "The screenshot has been copied to the clipboard.");
             InlineMessageModel::instance()->push(InlineMessageModel::Copied, text);
+        } else if (actions & ExportManager::SaveAndCopyPath) {
+            auto text = xi18nc("@info", "The screenshot was saved as <link url=\"%1\">%2</link> and its file path has been copied to the clipboard.", url.toString().toHtmlEscaped(), url.fileName().toHtmlEscaped());
+            InlineMessageModel::instance()->push(InlineMessageModel::Saved, text, url);
         }
     };
     connect(exportManager, &ExportManager::imageExported, this, onImageExported);
@@ -1288,6 +1296,10 @@ void SpectacleCore::doNotify(ScreenCapture type, const ExportManager::Actions &a
             }
         } else if (actions & Action::CopyImage) {
             notification->setText(i18n("A screenshot was saved to your clipboard."));
+        } else if (actions & Action::SaveAndCopyPath && !saveFileName.isEmpty()) {
+            notification->setText(i18nc("%1 is the filename, %2 the path to the save location",
+                                        "A screenshot was saved as '%1' to '%2' and its file path was copied to your clipboard.",
+                                        saveFileName, saveDirPath));
         }
     } else if (type == ScreenCapture::Recording && actions & Action::AnySave && !saveFileName.isEmpty()) {
         if (actions & Action::CopyPath) {

@@ -16,9 +16,13 @@
 #include "Gui/OptionsMenu.h"
 #include "Gui/WidgetWindowUtils.h"
 
+#include <KNotification>
+#include <KSystemClipboard>
+
 #include <QApplication>
 #include <QColorDialog>
 #include <QFontDialog>
+#include <QMimeData>
 #include <QtQml>
 #include <utility>
 
@@ -261,6 +265,14 @@ void SpectacleWindow::copyLocation()
     }
     SpectacleCore::instance()->syncExportImage();
     ExportManager::instance()->exportImage(ExportManager::CopyPath | ExportManager::UserAction);
+}
+
+void SpectacleWindow::saveAndCopyPath()
+{
+    // In the viewer the image is already final, so export it directly.
+    // CaptureWindow overrides this to crop the selection first.
+    SpectacleCore::instance()->syncExportImage();
+    ExportManager::instance()->exportImage(ExportManager::SaveAndCopyPath | ExportManager::UserAction);
 }
 
 void SpectacleWindow::showPrintDialog()

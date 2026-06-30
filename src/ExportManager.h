@@ -37,14 +37,17 @@ private:
 
 public:
     enum Action {
-        NoActions   = 0b00000,
-        Save        = 0b00001,
-        SaveAs      = 0b00010,
-        CopyImage   = 0b00100,
-        CopyPath    = 0b01000,
-        UserAction  = 0b10000,
+        NoActions       = 0b000000,
+        Save            = 0b000001,
+        SaveAs          = 0b000010,
+        CopyImage       = 0b000100,
+        CopyPath        = 0b001000,
+        UserAction      = 0b010000,
+        // Save to the separate "Save & Copy Path" location and copy that path
+        // to the clipboard, without touching the normal save/clipboard flow.
+        SaveAndCopyPath = 0b100000,
         AnySave     = Save | SaveAs,
-        AnyAction   = AnySave | CopyImage | CopyPath,
+        AnyAction   = AnySave | CopyImage | CopyPath | SaveAndCopyPath,
     };
     Q_DECLARE_FLAGS(Actions, Action)
     Q_FLAG(Action)
@@ -80,6 +83,13 @@ public:
      * Save a temporary screenshot file and return its URL.
      */
     QUrl tempSave();
+
+    /**
+     * Save the screenshot to the configurable "Save & Copy Path" location and
+     * return its URL. Unlike a normal save, this does not affect the normal
+     * save/copy-location flow and does not add the file to recent documents.
+     */
+    QUrl saveToAltLocation();
 
     struct Placeholder {
         enum Flag {

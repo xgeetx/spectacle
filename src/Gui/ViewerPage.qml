@@ -60,7 +60,12 @@ EmptyPage {
                 visible: action.enabled
                 action: CopyImageAction {}
             }
-             
+            TtToolButton {
+                display: TtToolButton.IconOnly
+                visible: action.enabled
+                action: SaveAndCopyPathAction {}
+            }
+
             TtToolButton {
                 display: TtToolButton.IconOnly
                 visible: !SpectacleCore.videoMode && SpectacleCore.ocrAvailable

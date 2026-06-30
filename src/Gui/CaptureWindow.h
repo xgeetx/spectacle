@@ -43,6 +43,7 @@ public Q_SLOTS:
     void saveAs() override;
     void copyImage() override;
     void copyLocation() override;
+    void saveAndCopyPath() override;
 
 Q_SIGNALS:
     void screenToFollowChanged();

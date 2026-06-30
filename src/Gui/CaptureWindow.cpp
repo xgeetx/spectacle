@@ -160,6 +160,11 @@ void CaptureWindow::copyLocation()
     SelectionEditor::instance()->acceptSelection(ExportManager::Save | ExportManager::CopyPath | ExportManager::UserAction);
 }
 
+void CaptureWindow::saveAndCopyPath()
+{
+    SelectionEditor::instance()->acceptSelection(ExportManager::SaveAndCopyPath | ExportManager::UserAction);
+}
+
 void CaptureWindow::exposeEvent(QExposeEvent *event)
 {
     SpectacleWindow::exposeEvent(event);

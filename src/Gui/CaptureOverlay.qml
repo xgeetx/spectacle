@@ -590,7 +590,12 @@ MouseArea {
                     visible: action.enabled
                     action: CopyImageAction {}
                 }
-                 
+                ToolButton {
+                    display: TtToolButton.IconOnly
+                    visible: action.enabled
+                    action: SaveAndCopyPathAction {}
+                }
+
                 ToolButton {
                     display: TtToolButton.IconOnly
                     visible: !SpectacleCore.videoMode && SpectacleCore.ocrAvailable
@@ -627,7 +632,11 @@ MouseArea {
                     visible: action.enabled
                     action: CopyImageAction {}
                 }
-                 
+                ToolButton {
+                    visible: action.enabled
+                    action: SaveAndCopyPathAction {}
+                }
+
                 ToolButton {
                     visible: !SpectacleCore.videoMode && SpectacleCore.ocrAvailable
                     action: OcrAction {}

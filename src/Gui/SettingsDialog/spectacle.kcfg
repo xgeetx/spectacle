@@ -5,6 +5,7 @@
       xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
                           http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
 <include>QStandardPaths</include>
+<include>QDir</include>
 <include>CaptureModeModel.h</include>
 <include>Platforms/VideoPlatform.h</include>
 <include>Gui/SettingsDialog/SettingsUtils.h</include>
@@ -165,6 +166,10 @@
     <entry name="lastImageSaveAsLocation" type="Url">
         <label>Last path used for "save as" action</label>
         <default code="true">imageSaveLocation()</default>
+    </entry>
+    <entry name="saveAndCopyPathLocation" type="Url">
+        <label>Save location for "Save &amp; Copy Path"</label>
+        <default code="true">QUrl::fromLocalFile(QDir::tempPath() + QStringLiteral("/Screenshots"))</default>
     </entry>
 </group>
 <group name="VideoSave">

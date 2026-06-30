@@ -184,6 +184,7 @@ qt_target_qml_sources(spectacle
     Gui/RecordingView.qml
     Gui/RecordOptions.qml
     Gui/SaveAction.qml
+    Gui/SaveAndCopyPathAction.qml
     Gui/SaveAsAction.qml
     Gui/ScreenshotModeMenuButton.qml
     Gui/ScreenshotView.qml
